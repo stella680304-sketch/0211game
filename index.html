@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>職場開運年菜 - 翻出你的好職位</title>
+    <style>
+        :root {
+            --bg-color: #f4ece1; /* 大地色背景 */
+            --card-front: #d35400; /* 蓋子顏色 */
+            --card-back: #ffffff;  /* 翻開後的顏色 */
+            --text-brown: #5d4037;
+            --accent-red: #c0392b;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-brown);
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        h1 { color: var(--accent-red); font-size: 2.5em; margin-bottom: 10px; }
+        .subtitle { font-size: 1.2em; opacity: 0.8; }
+
+        /* 網格佈局 */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            width: 90%;
+            max-width: 1000px;
+            padding: 20px;
+        }
+
+        /* 翻牌動畫結構 */
+        .card {
+            perspective: 1000px;
+            height: 280px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            border: 3px solid #795548;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* 正面：蓋子狀態 */
+        .card-front {
+            background-color: var(--accent-red);
+            color: #fff;
+        }
+
+        .card-front::after {
+            content: "🧧";
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .dish-name { font-size: 1.5em; font-weight: bold; }
+
+        /* 反面：職位結果 */
+        .card-back {
+            background-color: var(--card-back);
+            transform: rotateY(180deg);
+            color: var(--text-brown);
+        }
+
+        .job-title {
+            color: var(--accent-red);
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--accent-red);
+            padding-bottom: 5px;
+        }
+
+        .description {
+            font-size: 0.95em;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        footer {
+            margin: 50px 0;
+            text-align: center;
+        }
+
+        .reset-btn {
+            background: var(--text-brown);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .reset-btn:hover { background: var(--accent-red); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏮 職場開運年菜</h1>
+        <p class="subtitle">點擊喜歡的年菜「味」，翻出適合你的職場「位」！</p>
+    </header>
+
+    <div class="grid-container" id="gameGrid">
+        </div>
+
+    <footer>
+        <button class="reset-btn" onclick="resetGame()">重新翻牌</button>
+    </footer>
+
+    <script>
+        const data = [
+            { dish: "東坡肉", job: "機台操作工", desc: "講求火候精準穩定。您是工廠運轉的核心，參數掌控得宜，職涯發展就像紅燒肉般油亮出色！" },
+            { dish: "金元寶", job: "包裝作業員", desc: "追求完美封口與精美外觀。您是產品的第一門面，細心守護品質，讓每一份成果都如元寶般珍貴。" },
+            { dish: "什錦菜", job: "視覺設計", desc: "將瑣碎素材化為和諧美感。您擅長在細節中找平衡，讓紛亂的需求變成一道色彩鮮豔的傑作。" },
+            { dish: "紹興醉雞", job: "文案創意", desc: "好點子需要時間醞釀。您不追求快，但求一出手就讓人沉醉，文字後勁十足，直擊人心。" },
+            { dish: "團圓湯圓", job: "公關協調", desc: "處事圓潤，滑溜自如。您擅長打圓場、連接口碑，讓冷冰冰的商場變得熱氣騰騰、和諧美滿。" },
+            { dish: "炸春捲", job: "自由工作者", desc: "外殼酥脆、內餡燙口。雖然外表看起來光鮮自由，內在卻充滿拚勁與熱忱，隨時迎接挑戰！" }
+        ];
+
+        function createCards() {
+            const grid = document.getElementById('gameGrid');
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = function() { this.classList.toggle('flipped'); };
+
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="dish-name">${item.dish}</div>
+                            <p style="margin-top:10px; font-size:0.8em;">點擊開蓋</p>
+                        </div>
+                        <div class="card-back">
+                            <div class="job-title">${item.job}</div>
+                            <div class="description">${item.desc}</div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function resetGame() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => card.classList.remove('flipped'));
+        }
+
+        window.onload = createCards;
+    </script>
+</body>
+</html>
